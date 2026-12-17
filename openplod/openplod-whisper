@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# openplod-whisper - Optional WHISPER_BIN wrapper for OpenPlod.
+# Swaps the default model for ggml-large-v3-turbo and enables Silero VAD
+# so silent passages do not produce hallucinated lines.
+# Falls back transparently to the original whisper-cli arguments if models are missing.
+set -euo pipefail
+
+BIN="${WHISPER_CLI_BIN:-$(command -v whisper-cli || echo /opt/homebrew/bin/whisper-cli)}"
+DIR="${WHISPER_MODEL_DIR:-$HOME/.local/share/whisper}"
+TURBO="${WHISPER_TURBO_MODEL:-$DIR/ggml-large-v3-turbo.bin}"
+VAD="${WHISPER_VAD_MODEL:-$DIR/ggml-silero-v5.1.2.bin}"
+
+args=()
+while [ $# -gt 0 ]; do
+  if [ "$1" = "-m" ] && [ -f "$TURBO" ]; then
+    args+=(-m "$TURBO")
+    shift 2
+    continue
+  fi
+  args+=("$1")
+  shift
+done
+[ -f "$VAD" ] && args+=(--vad -vm "$VAD")
+exec "$BIN" "${args[@]}"

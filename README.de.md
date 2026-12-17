@@ -1,0 +1,47 @@
+# nt-plaud
+
+> Automatische, lokale Sync-Pipeline für Plaud-Aufnahmen — **ohne Plaud-Minutenbudget, ohne Partner-API, funktioniert mit EU-/Consumer-Konten und speist [OpenPlod](https://github.com/RemiPelloux/OpenPlod) automatisch.**
+
+[English version (README.md)](README.md)
+
+## Warum?
+
+Der direkte Bluetooth-Abruf vom Plaud-Recorder erfordert eine von Plaud signierte Partner-Identität (`plaud-device.json`), die für reguläre Consumer-Konten (und in der EU) nicht verfügbar ist.
+
+`nt-plaud` löst das sauber:
+1. Der Plaud-Recorder überträgt per Bluetooth an die offizielle Plaud-App (reiner Transportweg — **0 Plaud-KI-Minuten**).
+2. `nt-plaud` ruft alle 15 Minuten über das offizielle [`@plaud-ai/cli`](https://www.npmjs.com/package/@plaud-ai/cli) neue Aufnahmen aus dem normalen Plaud-Konto ab.
+3. Alles Weitere läuft **100 % lokal** auf deinem Mac oder Linux-Rechner:
+   - **Prüfung** von Audiodauer (`ffprobe`) und SHA-256-Prüfsumme
+   - **Lokale Transkription** mit `whisper.cpp` (`ggml-large-v3` + Silero-VAD, `-mc 0` gegen Wiederholungen, automatische Sprache)
+   - **Atomare Ablage** (`*.part` + `fsync` + `rename`) in jedem lokalen oder synchronisierten Ordner (Nextcloud, Dropbox, Syncthing, iCloud usw.)
+   - **Automatische Übergabe an OpenPlod** über dessen *Plaud Sync Folder* (inkl. Original-Zeitstempel und Plaud-Hardware-Markern in der `.ogg`-Datei)
+   - **Optional:** Entstörte Anhör-Kopie mit [DeepFilterNet 3](https://github.com/Rikorose/DeepFilterNet) (transkribiert wird immer das unberührte Original)
+   - **Optional:** Lokale Markdown-Zusammenfassung über jeden OpenAI-kompatiblen lokalen LLM-Server (LM Studio, Ollama, llama.cpp) inkl. automatischem Chunking für mehrstündige Aufnahmen
+   - **Optional (macOS):** Aufgabe im Things-3-Eingang pro neuer Aufnahme
+
+## Schnellstart (macOS)
+
+```bash
+brew install python ffmpeg whisper-cpp
+git clone https://github.com/netztaucher/nt-plaud.git
+cd nt-plaud
+bash install.sh
+```
+
+Danach einmalig bei Plaud anmelden:
+```bash
+node "$HOME/Library/Application Support/nt-plaud/cli/node_modules/@plaud-ai/cli/dist/index.js" login
+```
+
+Konfiguration anpassen unter `~/Library/Application Support/nt-plaud/config.json` (Vorlage: [`config.example.json`](config.example.json)).
+
+## Tests ausführen
+
+```bash
+python3 -m unittest discover -v
+```
+
+## Lizenz
+
+[MIT](LICENSE)

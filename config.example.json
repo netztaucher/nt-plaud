@@ -1,0 +1,48 @@
+{
+  "base_dir": "~/Library/Application Support/nt-plaud",
+  "target_dir": "~/PlaudRecordings",
+  "require_mount": "",
+  "require_sync_db_root": "",
+  "binaries": {
+    "node": "",
+    "ffmpeg": "",
+    "ffprobe": "",
+    "whisper_cli": "",
+    "deep_filter": "",
+    "lms": ""
+  },
+  "transcription": {
+    "enabled": true,
+    "model": "~/.local/share/whisper/ggml-large-v3.bin",
+    "vad_model": "~/.local/share/whisper/ggml-silero-v5.1.2.bin",
+    "language": "auto",
+    "threads": 8
+  },
+  "openplod": {
+    "inbox_dir": "~/Library/Application Support/nt-plaud/openplod-inbox"
+  },
+  "denoise": {
+    "enabled": false,
+    "attenuation_db": "30",
+    "max_attempts": 3
+  },
+  "summary": {
+    "enabled": false,
+    "api_base": "http://127.0.0.1:1234",
+    "model": "google/gemma-3-27b",
+    "language": "en",
+    "chunk_chars": 10000,
+    "max_attempts": 5,
+    "autostart_lm_studio": false
+  },
+  "notifications": {
+    "macos_errors": true,
+    "things": {
+      "enabled": false,
+      "notify_since_utc": "",
+      "max_attempts": 3,
+      "web_url_prefix": "",
+      "web_url_root": ""
+    }
+  }
+}

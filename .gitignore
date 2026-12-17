@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.DS_Store
+config.json
+state.json
+status.json
+logs/
+queue/
+cli/
+openplod-inbox/
+*.part
+*.tmp
