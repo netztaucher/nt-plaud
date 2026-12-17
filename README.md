@@ -111,6 +111,11 @@ If you use OpenPlod's built-in local transcription, [`openplod/openplod-whisper`
 python3 -m unittest discover -v
 ```
 
+## Related Projects
+
+- **[OpenPlod](https://github.com/RemiPelloux/OpenPlod)** — Local-first desktop & mobile vault for Plaud recordings (waveform player, transcripts, chapters, search, and AI chat). Point OpenPlod's *Plaud Sync Folder* to `nt-plaud`'s `openplod.inbox_dir` for seamless automatic import without needing Partner API BLE credentials (see [OpenPlod Discussion #1](https://github.com/RemiPelloux/OpenPlod/discussions/1)).
+- **[@plaud-ai/cli](https://www.npmjs.com/package/@plaud-ai/cli)** — Official Plaud CLI used by `nt-plaud` to fetch recordings from a regular consumer account.
+
 ## License
 
 [MIT](LICENSE)

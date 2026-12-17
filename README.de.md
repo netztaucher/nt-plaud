@@ -42,6 +42,11 @@ Konfiguration anpassen unter `~/Library/Application Support/nt-plaud/config.json
 python3 -m unittest discover -v
 ```
 
+## Verwandte Projekte
+
+- **[OpenPlod](https://github.com/RemiPelloux/OpenPlod)** — Lokale Desktop- & Mobile-App für Plaud-Aufnahmen (Wellenform-Player, Transkripte, Kapitelmarker, Suche und KI-Chat). Wenn OpenPlods *Plaud Sync Folder* auf `openplod.inbox_dir` von `nt-plaud` zeigt, landen neue Aufnahmen vollautomatisch und ohne Partner-API-BLE-Zugangsdaten in OpenPlod (siehe [OpenPlod Discussion #1](https://github.com/RemiPelloux/OpenPlod/discussions/1)).
+- **[@plaud-ai/cli](https://www.npmjs.com/package/@plaud-ai/cli)** — Offizielles Plaud-CLI für den Abruf aus dem regulären Consumer-Konto.
+
 ## Lizenz
 
 [MIT](LICENSE)
