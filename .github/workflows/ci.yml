@@ -15,7 +15,7 @@ jobs:
           python-version: "3.12"
       - name: Syntax & unit tests
         run: |
-          python3 -m py_compile plaud_sync.py test_plaud_sync.py
+          python3 -m py_compile plaud_sync.py test_plaud_sync.py plaud_archive.py test_plaud_archive.py
           python3 -m unittest discover -v
       - name: Shell script syntax check
         run: |

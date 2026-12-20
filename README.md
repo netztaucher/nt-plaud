@@ -105,6 +105,45 @@ This removes only the LaunchAgent; your config, Plaud login, and archived record
 
 If you use OpenPlod's built-in local transcription, [`openplod/openplod-whisper`](openplod/openplod-whisper) is an optional `WHISPER_BIN` wrapper that swaps in `ggml-large-v3-turbo.bin` and enables Silero VAD so silent passages don't produce hallucinated subtitles.
 
+## Archive: mirror OpenPlod collections (`plaud_archive.py`)
+
+OpenPlod is where recordings get sorted into (nested) collections. `plaud_archive.py` keeps the archive folder in the same shape, so the folder tree you see in OpenPlod is the folder tree in your synced folder:
+
+```text
+<target>/<Collection>/<Subcollection>/<recording folder>/   recordings in a collection
+<target>/<YYYY>/<recording folder>/                         recordings in no collection
+```
+
+Each recording folder holds all files of that recording: what `plaud_sync.py` wrote (audio, transcript, summary), OpenPlod's own summary and transcript as Markdown, a copy of the audio when the folder has none yet (for example an upload that never went through `plaud_sync.py`), and one descriptor file.
+
+**The descriptor** (`recording.json` by default) is the machine-readable entry point for other tools. It carries `schema: "nt-plaud/recording/1"`, the recording (OpenPlod id, title, time, duration, audio SHA-256, source), its collections with their folder paths, the folder's location relative to the archive root, the transcript version, the analysis (summary object and tasks, or `null`), and a `files` list that names every file in the folder with its `role` (`audio`, `audio-denoised`, `transcript-text`, `summary`, `openplod-summary`, `openplod-transcript`, `plaud-meta`, `other`), its `source` (`plaud-sync`, `openplod`, `unknown`), size and media type.
+
+How it behaves:
+
+- **Never changes OpenPlod's data.** It only sends `GET` requests to the local API (`/api/v1/collections`, `/api/recordings`, `/api/recordings/:id`, `/api/recordings/:id/audio`) with the pairing token read from `token_file`. The token is never logged. The one exception is opt-in, see *Documents* below.
+- **Existing folders are found by content, not by name:** the audio SHA-256 in `meta.json` is matched against OpenPlod's fingerprint, later runs use the OpenPlod id in the descriptor.
+- **Moves, never copies.** A recording added to a collection moves from its year folder into the collection folder; removed from every collection it moves back under its year. With several collections the first path in alphabetical order holds the folder and the descriptor lists all of them.
+- **Collections are tracked by id.** Each collection folder holds a small `.nt-plaud-collection.json`, so renaming or re-parenting a collection in OpenPlod renames the folder. A collection deleted in OpenPlod loses that marker; its folder is removed only when nothing else is left in it.
+- **Nothing foreign is overwritten or deleted.** A taken destination name gets a short id suffix. Only the files this script generates are rewritten, and only when their content changes. Recordings in OpenPlod's Trash and recordings still processing are left alone.
+- **`plaud_sync.py` stays consistent.** Both scripts take the same lock, and after a move the folder path stored in `plaud_sync.py`'s `state.json` is updated (a backup `state.json.bak-archive-<run>` is written first). Set `archive.plaud_sync_state` to enable this.
+- **Every folder move is journaled** in `<base_dir>/archive-journal.jsonl`.
+- **Documents (opt-in).** OpenPlod keeps documents in their own folders, separate from collections, and has a managed Markdown export for them. With `archive.openplod.export_documents: true` each run ends with one `POST /api/v1/exports/markdown`, which asks OpenPlod to refresh that export (a dry run asks for a dry run). Choose the export folder in OpenPlod first, for example `<target>/Documents`. Documents changed outside OpenPlod are reported and left alone.
+
+```bash
+# Show what would change; writes nothing
+python3 plaud_archive.py --dry-run
+
+# Run for real (add --verbose to list every action)
+python3 plaud_archive.py
+
+# Reverse the folder moves of the last run (generated files stay where they are)
+python3 plaud_archive.py --undo
+```
+
+Configuration lives in the `archive` block of `config.json` (see [`config.example.json`](config.example.json)). `archive.target_dir` falls back to the top-level `target_dir`. Not yet wired into `install.sh`. To run it every 15 minutes on macOS, copy `plaud_archive.py` to `<base_dir>/bin/`, fill in [`launchd/plaud-archive.plist.template`](launchd/plaud-archive.plist.template) and load it with `launchctl bootstrap gui/$(id -u) <plist>`; `launchctl bootout gui/$(id -u)/<label>` stops it again and leaves all files in place.
+
+Known limits: every run fetches each recording's full transcript from OpenPlod; links created earlier by the optional Things notification keep pointing at the old folder after a move.
+
 ## Running Tests
 
 ```bash

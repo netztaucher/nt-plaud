@@ -44,5 +44,22 @@
       "web_url_prefix": "",
       "web_url_root": ""
     }
+  },
+  "archive": {
+    "target_dir": "",
+    "require_mount": "",
+    "copy_audio": true,
+    "plaud_sync_state": "~/Library/Application Support/nt-plaud/state.json",
+    "openplod": {
+      "api_base": "http://127.0.0.1:3487",
+      "token_file": "~/Library/Application Support/com.openplod.vault/pairing-token",
+      "export_documents": false
+    },
+    "files": {
+      "descriptor": "recording.json",
+      "summary": "openplod-summary.md",
+      "transcript": "openplod-transcript.md",
+      "audio_stem": "audio"
+    }
   }
 }

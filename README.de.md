@@ -36,6 +36,20 @@ node "$HOME/Library/Application Support/nt-plaud/cli/node_modules/@plaud-ai/cli/
 
 Konfiguration anpassen unter `~/Library/Application Support/nt-plaud/config.json` (Vorlage: [`config.example.json`](config.example.json)).
 
+## Ablage: Sammlungen aus OpenPlod spiegeln (`plaud_archive.py`)
+
+`plaud_archive.py` hält den Ablageordner in derselben Struktur wie die (verschachtelbaren) Sammlungen in OpenPlod: Aufnahmen in einer Sammlung liegen unter `<Ziel>/<Sammlung>/<Untersammlung>/<Aufnahme>/`, alle anderen unter `<Ziel>/<Jahr>/<Aufnahme>/`. Jeder Aufnahme-Ordner enthält alle Dateien der Aufnahme und eine maschinenlesbare Beschreibungsdatei (`schema: "nt-plaud/recording/1"`), die jede Datei mit ihrer Rolle benennt.
+
+```bash
+python3 plaud_archive.py --dry-run   # zeigt, was sich ändern würde, schreibt nichts
+python3 plaud_archive.py             # echter Lauf
+python3 plaud_archive.py --undo      # macht die Ordner-Verschiebungen des letzten Laufs rückgängig
+```
+
+Mit `archive.openplod.export_documents: true` stößt jeder Lauf zusätzlich OpenPlods eigenen Markdown-Export für Dokumente an. Als Dauerjob: Vorlage [`launchd/plaud-archive.plist.template`](launchd/plaud-archive.plist.template).
+
+Einzelheiten, Garantien und Grenzen stehen im englischen [README](README.md#archive-mirror-openplod-collections-plaud_archivepy). Konfiguration im Block `archive` der `config.json`.
+
 ## Tests ausführen
 
 ```bash
