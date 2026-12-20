@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Test:     ja - test_plaud_archive.py (offline, laeuft in CI); Probelauf --dry-run am echten Bestand 2026-12-20 · Verweis folgt mit dem PR
-# Rueckweg: nein - --undo ist nur im Test gelaufen, noch nicht am echten Bestand · Verweis folgt mit dem PR
+# Test:     ja - test_plaud_archive.py (offline, laeuft in CI); Probelauf --dry-run am echten Bestand 2026-12-20 · netztaucher/nt-plaud#1
+# Rueckweg: nein - --undo ist nur im Test gelaufen, noch nicht am echten Bestand · netztaucher/nt-plaud#1
 """nt-plaud archive: mirror OpenPlod's collections into the archive folder.
 
 OpenPlod is where recordings are sorted into (nested) collections. This script keeps
